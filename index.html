@@ -499,6 +499,15 @@
     html{scroll-behavior:auto}
     *{transition:none!important}
   }
+  /* Consentimiento y testimonios */
+  .consent{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-size:.9rem;line-height:1.5;cursor:pointer}
+  .consent input{width:18px;height:18px;flex:none;margin-top:2px;accent-color:var(--gold-deep)}
+  .consent a{color:inherit;text-decoration:underline}
+  .testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+  .testi{margin:0;background:#fff;border:1px solid rgba(26,42,79,.12);border-top:3px solid var(--gold);border-radius:14px;padding:26px;color:var(--navy-700)}
+  .testi blockquote{margin:0 0 16px;line-height:1.65}
+  .testi figcaption{font-size:.88rem}
+  .testi figcaption b{display:block}
 </style>
 </head>
 <body>
@@ -880,6 +889,17 @@
 </section>
 
 <!-- ============ AGENDA / CITAS ============ -->
+<!-- TESTIMONIOS: la sección se mantiene oculta mientras la lista TESTIMONIOS (en el script) esté vacía. -->
+<section id="testimonios" hidden>
+  <div class="wrap">
+    <div class="sec-head center">
+      <span class="eyebrow">Testimonios</span>
+      <h2>Lo que dicen los estudiantes</h2>
+    </div>
+    <div class="testi-grid" id="testiGrid"></div>
+  </div>
+</section>
+
 <section id="agenda">
   <div class="wrap">
     <div class="agenda-card reveal">
@@ -1037,12 +1057,16 @@
             <textarea id="tema" name="tema" placeholder="Cuéntanos brevemente tu tema, objetivos o en qué necesitas apoyo."></textarea>
           </div>
         </div>
+        <label class="consent" for="acepto">
+          <input type="checkbox" id="acepto" name="acepto" required>
+          <span>Autorizo a TesisLab Expertos a usar estos datos para contactarme sobre mi proyecto, según el <a href="aviso-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</span>
+        </label>
         <button type="submit" class="btn btn-gold" id="submitBtn">
           Enviar mi solicitud
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="form-msg" id="formMsg"></div>
-        <p class="privacy">Tus datos se usan únicamente para contactarte sobre tu proyecto. Confidencialidad garantizada.</p>
+        <p class="privacy">Usamos tus datos para contactarte sobre tu proyecto. Puedes pedir que los corrijamos o eliminemos cuando quieras.</p>
       </form>
     </div>
   </div>
@@ -1080,6 +1104,7 @@
         <a href="#planificador">Calcula tu cronograma</a>
         <a href="#preguntas">Preguntas frecuentes</a>
         <a href="#contacto">Solicita cotización</a>
+        <a href="aviso-privacidad.html">Aviso de privacidad</a>
       </div>
     </div>
     <div class="foot-bottom">
@@ -1336,6 +1361,22 @@
     const sel = document.getElementById('tipo');
     [...sel.options].forEach(o => { if(o.value === tipo || o.text === tipo) sel.value = o.value; });
   });
+
+  /* ====== Testimonios ======
+     Solo testimonios reales, con autorización escrita del estudiante. Formato:
+     { texto: 'Sus palabras', nombre: 'M. G.', detalle: 'Licenciatura, UDELAS, 2026' }  */
+  const TESTIMONIOS = [];
+  if (TESTIMONIOS.length) {
+    const grid = document.getElementById('testiGrid');
+    TESTIMONIOS.forEach(t => {
+      const f = document.createElement('figure'); f.className = 'testi';
+      const q = document.createElement('blockquote'); q.textContent = t.texto;
+      const c = document.createElement('figcaption');
+      const b = document.createElement('b'); b.textContent = t.nombre;
+      c.append(b, t.detalle || ''); f.append(q, c); grid.append(f);
+    });
+    document.getElementById('testimonios').hidden = false;
+  }
 
   /* ====== Envío del formulario al Apps Script ====== */
   const form = document.getElementById('leadForm');
